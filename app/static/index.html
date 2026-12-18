@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>협찬 리허설</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><b class="logo">협찬 리허설</b><span>보내기 전에, 먼저 퇴짜 맞아보기</span></div></header>
+<main class="wrap">
+
+<section class="step" id="s1">
+  <h2><i>1</i>내 계정 진단</h2>
+  <div class="seg" role="radiogroup" aria-label="플랫폼">
+    <label><input type="radio" name="platform" value="instagram" checked><span>인스타그램</span></label>
+    <label><input type="radio" name="platform" value="blog"><span>네이버 블로그</span></label>
+  </div>
+  <label class="field"><span>계정 화면 캡처 <small>프로필, 인사이트나 블로그 통계 화면. 최대 3장</small></span>
+    <input type="file" id="shots" accept="image/*" multiple></label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="field"><span>내 계정 소개 <small>무엇을, 얼마나 자주 올리는지</small></span>
+    <textarea id="notes" rows="2" maxlength="1500" placeholder="예: 평일 아침마다 홈카페 사진을 올려요. 원두는 동네 로스터리 위주예요."></textarea></label>
+  <p class="fine">사진과 글은 진단에만 쓰고 저장하지 않아요. 다른 사람의 아이디나 댓글이 보이면 가리고 올려 주세요.</p>
+  <button class="primary" id="diagnose">계정 진단하기</button>
+  <div id="profile" hidden>
+    <p class="check">AI가 캡처에서 읽은 숫자예요. <b>맞는지 확인하고 고쳐 주세요.</b></p>
+    <div class="nums" id="nums"></div>
+    <div class="card"><h3 id="mood"></h3><p id="summary"></p>
+      <div class="cols"><div><h4>내세울 강점</h4><ul id="strengths"></ul></div><div><h4>먼저 해보면 좋은 것</h4><ul id="cautions"></ul></div></div></div>
+    <button class="primary" id="toMatch">어울리는 브랜드 찾기</button>
+  </div>
+</section>
+
+<section class="step" id="s2" hidden>
+  <h2><i>2</i>어울리는 작은 브랜드</h2>
+  <p class="fine">지금은 <b>가상 예시 브랜드</b> 6곳으로 시험 중이에요.</p>
+  <div class="picks" id="picks"></div>
+</section>
+
+<section class="step" id="s3" hidden>
+  <h2><i>3</i>조건과 제안서</h2>
+  <div class="card rate"><div><h4>적정 원고료</h4><p class="big" id="range"></p><ul id="basis"></ul>
+    <p class="fine">AI가 아니라 공식으로 계산해요. 기준값은 아직 <b>임시 가정</b>이라 출처를 확인해 바꿀 예정이에요.</p></div>
+    <label class="field price"><span>내가 부를 원고료</span><span class="won"><input type="number" id="price" min="0" step="5000" inputmode="numeric"> 원</span><small>0이면 제품 제공만</small></label></div>
+  <label class="field"><span>제안서 <small>직접 써도 되고, AI 초안에서 시작해도 돼요</small></span>
+    <textarea id="pitch" rows="12" maxlength="3000"></textarea></label>
+  <div class="row"><button class="ghost" id="draft">AI 초안 받기</button><button class="primary" id="go">리허설 시작</button></div>
+  <p class="warn" id="madeUp" hidden></p>
+  <div class="card changes" id="changes" hidden><h4>담당자 지적을 반영해 고친 점</h4><ul id="changeList"></ul></div>
+</section>
+
+<section class="step" id="s4" hidden>
+  <h2><i>4</i>협찬 리허설</h2>
+  <p class="fine" id="brandLine"></p>
+  <div class="tally" aria-live="polite"><div id="score"></div><ol id="history"></ol></div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><button class="primary" id="revise" disabled>지적받은 점 반영해서 고치기</button><button class="ghost" id="again" disabled>지금 제안서로 다시 리허설</button></div>
+  <div class="card send" id="send" hidden>
+    <h3>보내기 전에 확인할 것</h3>
+    <ul><li>게시물 맨 앞에 <b>광고</b> 또는 <b>협찬</b> 표시를 하겠다고 적었나요?</li>
+      <li>게시 날짜, 2차 활용 범위와 기간, 정산 날짜가 정해졌나요?</li>
+      <li>[ ] 빈칸을 모두 채웠나요?</li>
+      <li>한 번에 여러 브랜드에 같은 글을 돌리지 말고, <b>한 통씩 직접</b> 보내세요.</li></ul>
+    <button class="ghost" id="copy">제안서 복사하기</button>
+  </div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body></html>

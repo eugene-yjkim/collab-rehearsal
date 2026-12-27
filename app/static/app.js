@@ -92,10 +92,16 @@ function madeUp(nums) {
 }
 
 // 4. 리허설
+// 사용자가 채워야 하는 [ ] 빈칸을 찾는다. 제목 맨 앞의 [협찬 제안] 같은 말머리는 빈칸이 아니다
+function blanks(text) {
+  const head = text.match(/^\s*제목\s*:\s*\[\s*[^\]\s][^\]]*\]/);
+  const from = head ? head[0].length : 0;
+  return [...text.slice(from).matchAll(/\[[^\]]*\]/g)].map((m) => ({ text: m[0], at: m.index + from }));
+}
 function blanksLeft() {
-  const left = $("pitch").value.match(/\[[^\]]*\]/g);
-  if (left) { alert(`빈칸 ${left.length}곳을 먼저 채워 주세요: ${left.slice(0, 3).join(" ")}`); $("pitch").focus(); }
-  return !!left;
+  const left = blanks($("pitch").value).map((b) => b.text);
+  if (left.length) { alert(`빈칸 ${left.length}곳을 먼저 채워 주세요: ${left.slice(0, 3).join(" ")}`); $("pitch").focus(); }
+  return left.length > 0;
 }
 let panel = [];
 fetch("/api/panel").then((r) => r.json()).then((d) => (panel = d.marketers));
@@ -153,7 +159,7 @@ $("revise").onclick = () => busy($("revise"), async () => {
   list($("changeList"), out.changes); $("changes").hidden = !out.changes.length;
   $("s3").scrollIntoView({ behavior: "smooth" });
   $("again").disabled = false;
-  const first = $("pitch").value.indexOf("[");
-  if (first >= 0) { $("pitch").focus(); $("pitch").setSelectionRange(first, $("pitch").value.indexOf("]", first) + 1); }
+  const [first] = blanks($("pitch").value);
+  if (first) { $("pitch").focus(); $("pitch").setSelectionRange(first.at, first.at + first.text.length); }
 });
 $("copy").onclick = async () => { await navigator.clipboard.writeText($("pitch").value); $("copy").textContent = "복사했어요"; };

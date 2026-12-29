@@ -1,65 +1,116 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2c1826">
 <title>협찬 리허설</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
-<header class="top"><div class="wrap"><b class="logo">협찬 리허설</b><span>보내기 전에, 먼저 퇴짜 맞아보기</span></div></header>
-<main class="wrap">
+<div class="app" id="app">
 
-<section class="step" id="s1">
-  <h2><i>1</i>내 계정 진단</h2>
+<nav class="rail" id="rail" aria-label="단계" hidden>
+  <button type="button" data-go="s1"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>진단</span></button>
+  <button type="button" data-go="s2" disabled><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg><span>브랜드</span></button>
+  <button type="button" data-go="s3" disabled><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>제안서</span></button>
+  <button type="button" data-go="s4" disabled><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 10.5h8"/></svg><span>리허설</span></button>
+  <button type="button" data-go="s5" disabled><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3.5 3.5 7zM21 3L10 14"/></svg><span>보내기</span></button>
+</nav>
+
+<main class="stage" id="stage">
+
+<section class="screen home" id="home">
+  <div class="cover big-cover" data-cover="ribbon"></div>
+  <div>
+    <h1 tabindex="-1">협찬 리허설</h1>
+    <p class="lead">보내기 전에, 먼저 퇴짜 맞아보기</p>
+    <p class="soft">작은 계정이 먼저 제안할 수 있게, 가상의 브랜드 담당자 5명이 제안서를 미리 읽고 반응해요.</p>
+    <div class="crew" id="crew" aria-hidden="true"></div>
+    <button class="primary large" id="start" type="button">시작하기</button>
+  </div>
+</section>
+
+<section class="screen" id="s1" hidden>
+  <header class="head"><h2 tabindex="-1">내 계정을 보여주세요</h2><p class="soft">캡처나 소개 글 중 하나만 있어도 돼요.</p></header>
   <div class="seg" role="radiogroup" aria-label="플랫폼">
     <label><input type="radio" name="platform" value="instagram" checked><span>인스타그램</span></label>
     <label><input type="radio" name="platform" value="blog"><span>네이버 블로그</span></label>
   </div>
-  <label class="field"><span>계정 화면 캡처 <small>프로필, 인사이트나 블로그 통계 화면. 최대 3장</small></span>
-    <input type="file" id="shots" accept="image/*" multiple></label>
-  <div class="thumbs" id="thumbs"></div>
-  <label class="field"><span>내 계정 소개 <small>무엇을, 얼마나 자주 올리는지</small></span>
-    <textarea id="notes" rows="2" maxlength="1500" placeholder="예: 평일 아침마다 홈카페 사진을 올려요. 원두는 동네 로스터리 위주예요."></textarea></label>
-  <p class="fine">사진과 글은 진단에만 쓰고 저장하지 않아요. 다른 사람의 아이디나 댓글이 보이면 가리고 올려 주세요.</p>
-  <button class="primary" id="diagnose">계정 진단하기</button>
-  <div id="profile" hidden>
-    <p class="check">AI가 캡처에서 읽은 숫자예요. <b>맞는지 확인하고 고쳐 주세요.</b></p>
-    <div class="nums" id="nums"></div>
-    <div class="card"><h3 id="mood"></h3><p id="summary"></p>
-      <div class="cols"><div><h4>내세울 강점</h4><ul id="strengths"></ul></div><div><h4>먼저 해보면 좋은 것</h4><ul id="cautions"></ul></div></div></div>
-    <button class="primary" id="toMatch">어울리는 브랜드 찾기</button>
+  <div class="two">
+    <div class="field"><span id="shotsLabel">계정 화면 캡처</span>
+      <div class="drop"><input type="file" id="shots" accept="image/*" multiple aria-labelledby="shotsLabel" aria-describedby="shotsHint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M4 19h16"/></svg>
+        <b>여기를 누르거나 사진을 끌어다 놓기</b><small id="shotsHint">프로필, 인사이트나 블로그 통계 화면. 최대 3장</small>
+        <div class="thumbs" id="thumbs"></div></div></div>
+    <label class="field"><span>내 계정 소개</span>
+      <textarea id="notes" rows="7" maxlength="1500" placeholder="예: 평일 아침마다 홈카페 사진을 올려요. 원두는 동네 로스터리 위주예요."></textarea></label>
   </div>
+  <p class="fine">사진과 글은 진단에만 쓰고 저장하지 않아요. 다른 사람의 아이디나 댓글이 보이면 가리고 올려 주세요.</p>
+  <footer class="acts"><button class="primary" id="diagnose" type="button">계정 진단하기</button></footer>
 </section>
 
-<section class="step" id="s2" hidden>
-  <h2><i>2</i>어울리는 작은 브랜드</h2>
-  <p class="fine">지금은 <b>가상 예시 브랜드</b> 6곳으로 시험 중이에요.</p>
+<section class="screen" id="s1b" hidden>
+  <header class="head"><p class="soft">내 계정은 이런 분위기예요</p><h2 tabindex="-1" id="mood"></h2><p id="summary"></p></header>
+  <p class="check">AI가 읽은 숫자예요. <b>맞는지 확인하고 고쳐 주세요.</b></p>
+  <div class="nums" id="nums"></div>
+  <div class="two lists"><div><h3>내세울 강점</h3><ul id="strengths"></ul></div><div><h3>먼저 해보면 좋은 것</h3><ul id="cautions"></ul></div></div>
+  <footer class="acts"><button class="primary" id="toMatch" type="button">어울리는 브랜드 찾기</button><button class="ghost" data-go="s1" type="button">다시 입력하기</button></footer>
+</section>
+
+<section class="screen" id="s2" hidden>
+  <header class="head"><h2 tabindex="-1">어울리는 작은 브랜드</h2><p class="soft">지금은 <b>가상 예시 브랜드</b> 6곳으로 시험 중이에요. 하나를 골라 주세요.</p></header>
   <div class="picks" id="picks"></div>
 </section>
 
-<section class="step" id="s3" hidden>
-  <h2><i>3</i>조건과 제안서</h2>
-  <div class="card rate"><div><h4>적정 원고료</h4><p class="big" id="range"></p><ul id="basis"></ul>
-    <p class="fine">AI가 아니라 공식으로 계산해요. 기준값은 아직 <b>임시 가정</b>이라 출처를 확인해 바꿀 예정이에요.</p></div>
-    <label class="field price"><span>내가 부를 원고료</span><span class="won"><input type="number" id="price" min="0" step="5000" inputmode="numeric"> 원</span><small>0이면 제품 제공만</small></label></div>
-  <label class="field"><span>제안서 <small>직접 써도 되고, AI 초안에서 시작해도 돼요</small></span>
-    <textarea id="pitch" rows="12" maxlength="3000"></textarea></label>
-  <div class="row"><button class="ghost" id="draft">AI 초안 받기</button><button class="primary" id="go">리허설 시작</button></div>
-  <p class="warn" id="madeUp" hidden></p>
-  <div class="card changes" id="changes" hidden><h4>담당자 지적을 반영해 고친 점</h4><ul id="changeList"></ul></div>
-</section>
-
-<section class="step" id="s4" hidden>
-  <h2><i>4</i>협찬 리허설</h2>
-  <p class="fine" id="brandLine"></p>
-  <div class="tally" aria-live="polite"><div id="score"></div><ol id="history"></ol></div>
-  <div class="panel" id="panel"></div>
-  <div class="row"><button class="primary" id="revise" disabled>지적받은 점 반영해서 고치기</button><button class="ghost" id="again" disabled>지금 제안서로 다시 리허설</button></div>
-  <div class="card send" id="send" hidden>
-    <h3>보내기 전에 확인할 것</h3>
-    <ul><li>게시물 맨 앞에 <b>광고</b> 또는 <b>협찬</b> 표시를 하겠다고 적었나요?</li>
-      <li>게시 날짜, 2차 활용 범위와 기간, 정산 날짜가 정해졌나요?</li>
-      <li>[ ] 빈칸을 모두 채웠나요?</li>
-      <li>한 번에 여러 브랜드에 같은 글을 돌리지 말고, <b>한 통씩 직접</b> 보내세요.</li></ul>
-    <button class="ghost" id="copy">제안서 복사하기</button>
+<section class="screen" id="s3" hidden>
+  <div class="desk">
+    <aside>
+      <div class="cover hero-cover" id="dealCover"></div>
+      <h2 tabindex="-1" id="dealBrand"></h2>
+      <h3>적정 원고료</h3><p class="big" id="range"></p>
+      <label class="field price"><span>내가 부를 원고료</span><span class="won"><input type="number" id="price" min="0" step="5000" inputmode="numeric"> 원</span><small>0이면 제품 제공만</small></label>
+      <details><summary>어떻게 계산했나요?</summary><ul id="basis"></ul>
+        <p class="fine">AI가 아니라 공식으로 계산해요. 기준값은 아직 <b>임시 가정</b>이라 출처를 확인해 바꿀 예정이에요.</p></details>
+    </aside>
+    <div class="letter">
+      <div class="changes" id="changes" hidden><h3>담당자 지적을 반영해 고친 점</h3><ul id="changeList"></ul></div>
+      <label class="field"><span>제안서 <small>직접 써도 되고, AI 초안에서 시작해도 돼요</small></span>
+        <textarea id="pitch" rows="15" maxlength="3000"></textarea></label>
+      <p class="warn" id="madeUp" hidden></p>
+      <footer class="acts"><button class="primary" id="go" type="button">리허설 시작</button><button class="ghost" id="draft" type="button">AI 초안 받기</button></footer>
+    </div>
   </div>
 </section>
+
+<section class="screen" id="s4" hidden>
+  <header class="player">
+    <div class="cover hero-cover" id="playCover"></div>
+    <div><h2 tabindex="-1" id="playBrand"></h2>
+      <div class="tally" aria-live="polite"><p id="score"></p><ol id="history"></ol></div>
+      <p class="fine" id="brandLine"></p></div>
+  </header>
+  <div class="panel" id="panel"></div>
+  <footer class="acts"><button class="primary" id="toSend" type="button" hidden>보낼 준비하기</button><button class="primary" id="revise" type="button" disabled>지적받은 점 반영해서 고치기</button><button class="ghost" id="again" type="button" disabled>지금 제안서로 다시 리허설</button></footer>
+</section>
+
+<section class="screen" id="s5" hidden>
+  <header class="head"><h2 tabindex="-1">보내기 전에 확인할 것</h2><p class="soft">보내는 건 AI가 아니라 내가 직접 해요.</p></header>
+  <div class="two">
+    <div class="checks">
+      <label><input type="checkbox"><span>게시물 맨 앞에 <b>광고</b> 또는 <b>협찬</b> 표시를 하겠다고 적었나요?</span></label>
+      <label><input type="checkbox"><span>게시 날짜, 2차 활용 범위와 기간, 정산 날짜가 정해졌나요?</span></label>
+      <label><input type="checkbox"><span>[ ] 빈칸을 모두 채웠나요?</span></label>
+      <label><input type="checkbox"><span>한 번에 여러 브랜드에 같은 글을 돌리지 않고, <b>한 통씩 직접</b> 보낼 건가요?</span></label>
+      <label class="field dm"><span>브랜드 인스타 아이디</span>
+        <span class="at"><input type="text" id="handle" maxlength="120" placeholder="brand_id" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="dmHint"></span>
+        <small id="dmHint">프로필 주소를 붙여넣어도 돼요. 이 아이디는 저장하지 않아요.</small></label>
+    </div>
+    <div class="final" id="final" tabindex="0" role="region" aria-label="완성된 제안서"></div>
+  </div>
+  <p class="sent" id="dmDone" role="status" hidden></p>
+  <footer class="acts"><button class="primary" id="dm" type="button">복사하고 DM 열기</button><button class="ghost" id="copy" type="button">글만 복사하기</button><button class="ghost" data-go="s3" type="button">제안서 고치기</button></footer>
+</section>
 </main>
+</div>
+
+<div class="loader" id="loader" role="status" hidden><div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="rings" id="rings" aria-hidden="true"></div><span class="eq"><i></i><i></i><i></i><i></i></span><p id="loaderText"></p></div>
+<div class="toast" id="toast" role="alert" hidden></div>
+<script src="/static/art.js"></script>
 <script src="/static/app.js"></script>
 </body></html>

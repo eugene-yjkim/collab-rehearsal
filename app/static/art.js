@@ -1,14 +1,6 @@
 "use strict";
 // 화면에 쓰는 그림. 모두 직접 그린 SVG라서 외부 이미지나 실제 브랜드 로고를 쓰지 않는다.
 
-const RIBBON = `<svg viewBox="0 0 200 200" aria-hidden="true">
-  <defs><linearGradient id="satin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdfe8"/><stop offset=".5" stop-color="#eda3bb"/><stop offset="1" stop-color="#c26a89"/></linearGradient></defs>
-  <g fill="url(#satin)" stroke="#a8506f" stroke-width="1.5" stroke-linejoin="round">
-    <path d="M92 104C86 130 70 152 46 168l24-1 8 20c18-22 28-50 28-80z"/><path d="M108 104c6 26 22 48 46 64l-24-1-8 20c-18-22-28-50-28-80z"/>
-    <path d="M97 88C72 48 28 44 24 78c-4 38 42 46 73 26z"/><path d="M103 88c25-40 69-44 73-10 4 38-42 46-73 26z"/>
-    <rect x="86" y="80" width="28" height="31" rx="11"/></g>
-  <g fill="none" stroke="#a8506f" stroke-width="1.5" stroke-linecap="round" opacity=".55"><path d="M84 92C66 78 50 74 38 80M84 99c-16 2-30 2-40-3M116 92c18-14 34-18 46-12M116 99c16 2 30 2 40-3M95 87v16M104 86v18"/></g></svg>`;
-
 const ICONS = {
   dalbit: '<path d="M22 38h44v18a20 20 0 0 1-20 20h-4a20 20 0 0 1-20-20zM66 43h6a9 9 0 0 1 0 18h-7M34 28c-4-5 4-8 0-13M46 28c-4-5 4-8 0-13M20 84h50"/>',
   mulgyeol: '<rect x="16" y="46" width="58" height="32" rx="14"/><path d="M28 58h22M28 66h12"/><circle cx="66" cy="30" r="8"/><circle cx="48" cy="22" r="5"/><circle cx="80" cy="16" r="4"/>',
@@ -17,12 +9,20 @@ const ICONS = {
   bomi: '<path d="M48 48c-11 0-20 11-20 20 0 7 6 9 11 7 6-2 12-2 18 0 5 2 11 0 11-7 0-9-9-20-20-20z"/><ellipse cx="38" cy="30" rx="6" ry="9"/><ellipse cx="58" cy="30" rx="6" ry="9"/><ellipse cx="21" cy="46" rx="6" ry="8"/><ellipse cx="75" cy="46" rx="6" ry="8"/>',
   gilmok: '<path d="M48 28c-8-7-20-9-34-8v52c14-1 26 1 34 8 8-7 20-9 34-8V20c-14-1-26 1-34 8zM48 28v52"/>',
 };
-const TINTS = { dalbit: "c1", mulgyeol: "c2", jogak: "c3", sanbit: "c4", bomi: "c5", gilmok: "c6" };
+Object.assign(ICONS, {
+  moaon: '<path d="M30 30h36l-5 50H35zM26 30h44M33 20h30l3 10H30zM33 48h30M34 62h28"/>',
+  gyeolbit: '<rect x="24" y="42" width="48" height="38" rx="8"/><path d="M28 42v-8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v8M36 61c4-8 20-8 24 0-4 8-20 8-24 0z"/><path d="M76 14v12M70 20h12"/>',
+  duruon: '<rect x="18" y="20" width="60" height="60" rx="6"/><path d="M18 50h60M48 20v60M29 35h8M59 35h8M29 65h8M59 65h8"/>',
+  soridam: '<rect x="28" y="14" width="40" height="68" rx="9"/><circle cx="48" cy="56" r="13"/><circle cx="48" cy="56" r="4"/><circle cx="48" cy="29" r="5"/>',
+  geulmaru: '<rect x="18" y="24" width="14" height="56" rx="2"/><rect x="32" y="16" width="16" height="64" rx="2"/><path d="M53 28l14-4 14 52-14 4zM22 36h6M36 30h8M36 38h8"/>',
+});
+ICONS.real = '<path d="M16 42v38h64V42M12 42l8-24h56l8 24a9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0zM40 80V60h16v20"/>';
+const TINTS = { real: "c6", dalbit: "c1", mulgyeol: "c2", jogak: "c3", sanbit: "c4", bomi: "c5", gilmok: "c6", moaon: "c4", gyeolbit: "c3", duruon: "c5", soridam: "c2", geulmaru: "c1" };
 
 function paintCover(el, id) {
   el.classList.remove(...Object.values(TINTS), "c0");
   el.classList.add(TINTS[id] || "c0");
-  el.innerHTML = ICONS[id] ? `<svg class="line" viewBox="0 0 96 96" aria-hidden="true">${ICONS[id]}</svg>` : RIBBON;
+  el.innerHTML = ICONS[id] ? `<svg class="line" viewBox="0 0 96 96" aria-hidden="true">${ICONS[id]}</svg>` : "";
 }
 
 const PEOPLE = {
@@ -32,6 +32,13 @@ const PEOPLE = {
   review: ["#efc58f", "#a6506f", "#6b3f2c", '<path d="M17 29c-1-24 31-24 30 0-2-7-8-9-15-9s-13 2-15 9z" fill="H"/>', '<circle cx="32" cy="9" r="7" fill="H"/>'],
   careful: ["#9fc4bd", "#39394b", "#26222b", '<path d="M17 27c0-11 6-16 15-16s15 5 15 16l-3-6-20-2-5 3z" fill="H"/><path d="M27 46l5 5 5-5 2 4-7 5-7-5z" fill="#fff"/><path d="M32 51l3 4-3 9-3-9z" fill="#c9688a"/>'],
 };
+Object.assign(PEOPLE, {
+  inbox: ["#b9cf9f", "#f0e6d8", "#5a3a2a", '<path d="M17 30c-2-14 7-19 15-19s17 5 15 19c-2-5-4-8-8-9-6 3-14 3-18 2-2 2-3 4-4 7z" fill="H"/><path d="M26 47l6 6 6-6" fill="none" stroke="#8aa06c" stroke-width="2.4"/>'],
+  campaign: ["#f0b3a6", "#3f5f7a", "#221c26", '<path d="M17 29c0-22 30-22 30 0-1-6-5-10-9-11-7 6-15 7-21 11z" fill="H"/>', '<path d="M15 30c0-22 34-22 34 0 0 8 3 12 1 17H14c-2-5 1-9 1-17z" fill="H"/>'],
+  compare: ["#a8c6dc", "#4b4458", "#6d6670", '<path d="M17 28c0-12 7-16 15-16s15 4 15 16c-2-6-6-8-11-8-8 0-15 1-19 8z" fill="H"/><g fill="none" stroke="#3a3240" stroke-width="1.6"><rect x="21.5" y="27" width="9" height="7" rx="2"/><rect x="33.5" y="27" width="9" height="7" rx="2"/><path d="M30.500 30h3"/></g>'],
+  legal: ["#c7b6dc", "#26232e", "#2d2026", '<path d="M17 29c-1-24 31-24 30 0-1-7-8-10-15-10s-14 3-15 10z" fill="H"/><path d="M27 46l5 5 5-5 2 4-7 5-7-5z" fill="#fff"/>', '<path d="M43 14c10 0 12 10 9 20-2-6-5-9-9-11z" fill="H"/>'],
+  head: ["#e6cf96", "#6b3344", "#4a2e2a", '<path d="M17 28c-1-12 6-17 16-17 9 0 15 6 14 17-2-5-3-7-6-8-5-1-9 0-13-3-3 5-8 6-11 11z" fill="H"/><path d="M27 46l5 5 5-5 2 4-7 5-7-5z" fill="#fff"/><path d="M32 51l3 4-3 9-3-9z" fill="#e6b45c"/>'],
+});
 // 표정 세 가지를 함께 그려 두고, 결정에 따라 CSS로 하나만 보여준다
 function face(key) {
   const [bg, cloth, hair, front, back = ""] = PEOPLE[key] || PEOPLE.owner;
@@ -57,4 +64,7 @@ function ring(radius, count, shift) {
   return `<svg viewBox="-400 -400 800 800">${out}</svg>`;
 }
 document.getElementById("rings").innerHTML = [150, 210, 272, 336].map((r, i) => ring(r, 14, i * 7)).join("");
-document.querySelectorAll("[data-cover=ribbon]").forEach((el) => paintCover(el, "ribbon"));
+// 첫 화면: 담당자 다섯이 제안서를 둘러싸고, 처음엔 퇴짜를 놓다가 고친 뒤 마음을 바꾼다
+const SAY = { yes: "수락", maybe: "조건부", no: "거절" };
+document.getElementById("scene").insertAdjacentHTML("beforeend", [["owner", "maybe", "yes"], ["brand", "no", "yes"], ["numbers", "no", "maybe"], ["review", "maybe", "yes"], ["careful", "no", "yes"]]
+  .map(([key, before, after], i) => `<div class="seat p${i} ${after}">${face(key)}<span class="old ${before}">${SAY[before]}</span><span class="new ${after}">${SAY[after]}</span></div>`).join(""));

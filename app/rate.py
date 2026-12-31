@@ -1,17 +1,23 @@
-"""적정 단가는 AI가 아니라 이 공식으로 계산한다. AI는 결과를 설명만 한다.
+"""적정 원고료는 AI가 아니라 이 공식으로 계산한다. AI는 결과를 설명만 한다.
 
-아래 기준값은 임시 가정이다. 출처를 확인한 값으로 바꾸기 전까지 화면에 '가정'이라고 표시한다.
+기본 단가는 태그바이가 공개한 계산식이다. 공식 통계가 아니고, 태그바이도 근거 데이터는 밝히지 않았다.
 """
 
 from dataclasses import dataclass
 
+SOURCE = {"name": "태그바이 블로그, 2026년 4월", "url": "https://blog.tagby.io/influencer-marketing-unit-price/"}
+
+# 태그바이 글에 나온 값
+PUBLISHED = {
+    "instagram_won_per_1k": 10_000,  # 팔로워 1천 명당 피드 게시물 1개
+    "blog_won_per_1k": 20_000,       # 하루 방문자 1천 명당 글 1개
+    "instagram_cash_from": 10_000,   # 팔로워가 이보다 적으면 제품 협찬 위주
+}
+# 출처를 찾지 못해 우리가 정한 값
 ASSUMPTIONS = {
-    "instagram_won_per_1k": 10_000,   # 팔로워 1천 명당 게시물 1개 기본 단가
-    "instagram_base_engagement": 0.03,  # 이 반응률일 때 기본 단가 그대로
-    "instagram_cash_from": 1_000,      # 이보다 적으면 제품 제공 위주로 제안
-    "blog_won_per_visitor": 100,       # 하루 방문자 1명당
-    "blog_cash_from": 300,             # 하루 방문자가 이보다 적으면 제품 제공 위주
-    "floor": 30_000,                   # 원고료를 부를 때 최소 금액
+    "instagram_base_engagement": 0.03,  # 반응률이 이보다 높으면 더 부르고 낮으면 덜 부른다 (0.5~2배)
+    "blog_cash_from": 1_000,            # 하루 방문자가 이보다 적으면 제품 협찬 위주
+    "blog_spread": (0.8, 1.3),          # 블로그는 반응률을 모르니 앞뒤로 협상 폭을 둔다
 }
 
 
@@ -29,34 +35,40 @@ def _round(won: float) -> int:
     return int(round(won / 5_000) * 5_000)
 
 
-def suggest(account: Account, a: dict = ASSUMPTIONS) -> dict:
-    """원고료 범위와 근거를 돌려준다. 제품 제공만 권하는 경우 low=high=0."""
+def suggest(account: Account) -> dict:
+    """원고료 범위와 근거. 제품 협찬만 권할 때는 low=high=0이고, 공식으로 나온 금액은 reference에 따로 담는다."""
     basis: list[str] = []
+    engagement = None
     if account.platform == "instagram":
-        if account.followers <= 0:
-            return {"low": 0, "high": 0, "product_only": True, "basis": ["팔로워 수를 알아야 계산할 수 있어요."], "engagement": None}
+        size, unit, start = account.followers, PUBLISHED["instagram_won_per_1k"], PUBLISHED["instagram_cash_from"]
+        if size <= 0:
+            return _unknown("팔로워 수를 알아야 계산할 수 있어요.")
         reactions = account.avg_likes + account.avg_comments + account.avg_saves
-        engagement = reactions / account.followers
-        boost = min(2.0, max(0.5, engagement / a["instagram_base_engagement"]))
-        base = account.followers / 1_000 * a["instagram_won_per_1k"] * boost
-        basis.append(f"팔로워 {account.followers:,}명, 게시물당 반응 {reactions:,}개 (반응률 {engagement:.1%})")
-        basis.append(f"반응률이 기준 {a['instagram_base_engagement']:.0%}의 {boost:.1f}배라 단가에 {boost:.1f}배를 곱함")
-        product_only = account.followers < a["instagram_cash_from"]
-        if product_only:
-            basis.append(f"팔로워 {a['instagram_cash_from']:,}명 전에는 제품 제공으로 시작하는 게 현실적이에요")
+        engagement = reactions / size
+        boost = min(2.0, max(0.5, engagement / ASSUMPTIONS["instagram_base_engagement"]))
+        base = size / 1_000 * unit
+        low, high = sorted((base, base * boost))
+        basis += [f"팔로워 {size:,}명 × 1천 명당 {unit:,}원 = {base:,.0f}원",
+                  f"게시물당 반응 {reactions:,}개 (반응률 {engagement:.1%})라서 {boost:.1f}배까지 조정"]
+        name = "팔로워"
     elif account.platform == "blog":
-        engagement = None
-        if account.daily_visitors <= 0:
-            return {"low": 0, "high": 0, "product_only": True, "basis": ["하루 방문자 수를 알아야 계산할 수 있어요."], "engagement": None}
-        base = account.daily_visitors * a["blog_won_per_visitor"]
-        basis.append(f"하루 방문자 {account.daily_visitors:,}명")
-        product_only = account.daily_visitors < a["blog_cash_from"]
-        if product_only:
-            basis.append(f"하루 방문자 {a['blog_cash_from']:,}명 전에는 제품 제공으로 시작하는 게 현실적이에요")
+        size, unit, start = account.daily_visitors, PUBLISHED["blog_won_per_1k"], ASSUMPTIONS["blog_cash_from"]
+        if size <= 0:
+            return _unknown("하루 방문자 수를 알아야 계산할 수 있어요.")
+        base = size / 1_000 * unit
+        low, high = (base * x for x in ASSUMPTIONS["blog_spread"])
+        basis.append(f"하루 방문자 {size:,}명 × 1천 명당 {unit:,}원 = {base:,.0f}원")
+        name = "하루 방문자"
     else:
         raise ValueError(f"알 수 없는 플랫폼: {account.platform}")
+    low = max(5_000, _round(low))
+    high = max(low + 10_000, _round(high))
+    product_only = size < start
     if product_only:
-        return {"low": 0, "high": 0, "product_only": True, "basis": basis, "engagement": engagement}
-    low = max(a["floor"], _round(base * 0.8))
-    high = max(low + 10_000, _round(base * 1.3))
-    return {"low": low, "high": high, "product_only": False, "basis": basis, "engagement": engagement}
+        basis.append(f"{name} {start:,}명 전에는 원고료보다 제품 협찬이 보통이에요")
+    return {"low": 0 if product_only else low, "high": 0 if product_only else high, "product_only": product_only,
+            "reference": {"low": low, "high": high}, "basis": basis, "engagement": engagement}
+
+
+def _unknown(why: str) -> dict:
+    return {"low": 0, "high": 0, "product_only": True, "reference": None, "basis": [why], "engagement": None}

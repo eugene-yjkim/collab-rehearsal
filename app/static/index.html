@@ -7,6 +7,7 @@
 
 <nav class="rail" id="rail" aria-label="단계" hidden>
   <button type="button" data-go="s1"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>진단</span></button>
+  <button type="button" data-go="agent" disabled><svg viewBox="0 0 24 24"><path d="M12 3l2 5.5 5.500 2-5.500 2-2 5.500-2-5.500-5.500-2 5.500-2zM19 16v5M16.500 18.500h5"/></svg><span>매니저</span></button>
   <button type="button" data-go="s2" disabled><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg><span>브랜드</span></button>
   <button type="button" data-go="s3" disabled><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>제안서</span></button>
   <button type="button" data-go="s4" disabled><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 10.5h8"/></svg><span>리허설</span></button>
@@ -16,13 +17,12 @@
 <main class="stage" id="stage">
 
 <section class="screen home" id="home">
-  <div class="cover big-cover" data-cover="ribbon"></div>
+  <div class="scene" id="scene" aria-hidden="true"><div class="paper"><b>협찬 제안드립니다</b><i></i><i></i><i></i><i></i><i></i></div><span class="ping"><svg viewBox="0 0 24 24"><path d="M12 20.3C5.5 15.8 3 12.6 3 9.1 3 6.3 5.1 4.4 7.5 4.4 9.4 4.4 11 5.4 12 7c1-1.6 2.6-2.6 4.5-2.6C18.9 4.4 21 6.3 21 9.1c0 3.5-2.5 6.7-9 11.2z"/></svg></span></div>
   <div>
     <h1 tabindex="-1">협찬 리허설</h1>
     <p class="lead">보내기 전에, 먼저 퇴짜 맞아보기</p>
-    <p class="soft">작은 계정이 먼저 제안할 수 있게, 가상의 브랜드 담당자 5명이 제안서를 미리 읽고 반응해요.</p>
-    <div class="crew" id="crew" aria-hidden="true"></div>
-    <button class="primary large" id="start" type="button">시작하기</button>
+    <p class="soft">매니저 없는 작은 계정을 위해, AI가 브랜드를 찾고 제안서를 쓰고 가상 담당자 5명에게 먼저 퇴짜 맞으며 고쳐 와요.</p>
+    <div class="begin"><button class="primary large" id="start" type="button">시작하기</button><button class="ghost large" id="resume" type="button" hidden>이어서 하기</button></div>
   </div>
 </section>
 
@@ -38,11 +38,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M4 19h16"/></svg>
         <b>여기를 누르거나 사진을 끌어다 놓기</b><small id="shotsHint">프로필, 인사이트나 블로그 통계 화면. 최대 3장</small>
         <div class="thumbs" id="thumbs"></div></div></div>
-    <label class="field"><span>내 계정 소개</span>
-      <textarea id="notes" rows="7" maxlength="1500" placeholder="예: 평일 아침마다 홈카페 사진을 올려요. 원두는 동네 로스터리 위주예요."></textarea></label>
+    <div class="field"><span><label for="notes">내 계정 소개</label><button class="link" id="sample" type="button">예시로 채우기</button></span>
+      <textarea id="notes" rows="7" maxlength="1500" placeholder="무엇을 얼마나 자주 올리는지, 어떤 사람들이 보는지 편하게 적어 주세요."></textarea></div>
   </div>
-  <p class="fine">사진과 글은 진단에만 쓰고 저장하지 않아요. 다른 사람의 아이디나 댓글이 보이면 가리고 올려 주세요.</p>
-  <footer class="acts"><button class="primary" id="diagnose" type="button">계정 진단하기</button></footer>
+  <p class="fine">사진과 글은 진단에만 쓰고 서버에 저장하지 않아요. 진행 상황은 이 탭에만 잠깐 남고, 탭을 닫으면 사라져요. 다른 사람의 아이디나 댓글이 보이면 가리고 올려 주세요.</p>
+  <footer class="acts"><button class="primary" id="hand" type="button">AI 매니저에게 맡기기</button><button class="ghost" id="diagnose" type="button">하나씩 직접 하기</button></footer>
 </section>
 
 <section class="screen" id="s1b" hidden>
@@ -50,12 +50,37 @@
   <p class="check">AI가 읽은 숫자예요. <b>맞는지 확인하고 고쳐 주세요.</b></p>
   <div class="nums" id="nums"></div>
   <div class="two lists"><div><h3>내세울 강점</h3><ul id="strengths"></ul></div><div><h3>먼저 해보면 좋은 것</h3><ul id="cautions"></ul></div></div>
-  <footer class="acts"><button class="primary" id="toMatch" type="button">어울리는 브랜드 찾기</button><button class="ghost" data-go="s1" type="button">다시 입력하기</button></footer>
+  <footer class="acts"><button class="primary" id="toAuto" type="button">AI 매니저에게 맡기기</button><button class="ghost" id="toMatch" type="button">브랜드 직접 고르기</button><button class="ghost" data-go="s1" type="button">다시 입력하기</button></footer>
+</section>
+
+<section class="screen" id="agent" hidden>
+  <header class="head"><h2 tabindex="-1" id="autoTitle"></h2><p class="soft" id="autoHint" role="status"></p></header>
+  <p class="read"><span id="readNums"></span><button class="link" data-go="s1b" type="button" id="fixNums">숫자 고치기</button></p>
+  <div class="trail" id="trail"></div>
+  <div class="lanes" id="lanes"></div>
+  <p class="fine">담당자는 그 회사 직원이 아니라 AI가 연기하는 가상 인물이에요. 비워 둔 [ ] 빈칸은 채워진다고 보고 읽었고, 실제 반응은 다를 수 있어요.</p>
+  <footer class="acts"><button class="ghost" id="stopAuto" type="button">그만하기</button><button class="ghost" id="againAuto" type="button" hidden>다른 브랜드로 다시 찾기</button><button class="ghost" id="manual" type="button" hidden>브랜드 직접 고르기</button></footer>
 </section>
 
 <section class="screen" id="s2" hidden>
-  <header class="head"><h2 tabindex="-1">어울리는 작은 브랜드</h2><p class="soft">지금은 <b>가상 예시 브랜드</b> 6곳으로 시험 중이에요. 하나를 골라 주세요.</p></header>
+  <header class="head"><h2 tabindex="-1">어울리는 브랜드</h2><p class="soft" id="pickHint"></p></header>
+  <div class="sizes"><div class="seg" role="radiogroup" aria-label="브랜드 크기">
+    <label><input type="radio" name="scale" value="small" checked><span>작은 브랜드</span></label>
+    <label><input type="radio" name="scale" value="big"><span>큰 브랜드</span></label>
+    <label><input type="radio" name="scale" value="real"><span>진짜 브랜드</span></label>
+  </div><p class="fine" id="scaleHint"></p></div>
   <div class="picks" id="picks"></div>
+  <div class="two real" id="real" hidden>
+    <div class="steps">
+      <div><h3>1. 지금 광고하는 브랜드 찾기</h3>
+        <div class="words" id="words"></div>
+        <p class="fine">누르면 인스타그램과 페이스북에 지금 나가는 광고를 모아 둔 메타 광고 라이브러리가 열려요. 광고 중이라고 협찬까지 원한다는 뜻은 아니지만, 홍보에 돈을 쓰고 있다는 신호예요.</p></div>
+      <label class="field"><span>2. 광고 문구나 상품 소개 붙여넣기</span>
+        <textarea id="adText" rows="8" maxlength="6000" placeholder="브랜드 한 곳만 넣어 주세요.&#10;브랜드 이름, 광고 게재 시작일, 광고 문구, 가격, 상품 설명을 함께 붙여넣으면 더 잘 읽어요."></textarea></label>
+      <button class="primary" id="readBrand" type="button">이 브랜드 알아보기</button>
+    </div>
+    <div class="found" id="found"></div>
+  </div>
 </section>
 
 <section class="screen" id="s3" hidden>
@@ -64,16 +89,19 @@
       <div class="cover hero-cover" id="dealCover"></div>
       <h2 tabindex="-1" id="dealBrand"></h2>
       <h3>적정 원고료</h3><p class="big" id="range"></p>
+      <p class="fine" id="reference" hidden></p>
       <label class="field price"><span>내가 부를 원고료</span><span class="won"><input type="number" id="price" min="0" step="5000" inputmode="numeric"> 원</span><small>0이면 제품 제공만</small></label>
+      <h3>이 브랜드가 원하는 것</h3><ul class="brief" id="brief"></ul>
       <details><summary>어떻게 계산했나요?</summary><ul id="basis"></ul>
-        <p class="fine">AI가 아니라 공식으로 계산해요. 기준값은 아직 <b>임시 가정</b>이라 출처를 확인해 바꿀 예정이에요.</p></details>
+        <p class="fine">AI가 아니라 공식으로 계산해요. 기본 단가는 <a id="source" target="_blank" rel="noopener noreferrer"></a>에 공개된 계산식이에요. 공식 통계가 아니라 업계 참고값이고, 반응률에 따른 조정과 블로그 기준은 우리가 정한 가정이에요.</p></details>
     </aside>
     <div class="letter">
       <div class="changes" id="changes" hidden><h3>담당자 지적을 반영해 고친 점</h3><ul id="changeList"></ul></div>
+      <div class="fill" id="fill" hidden><h3>내가 정해야 하는 빈칸</h3><div id="fillList"></div><button class="ghost small" id="fillIn" type="button">글에 넣기</button></div>
       <label class="field"><span>제안서 <small>직접 써도 되고, AI 초안에서 시작해도 돼요</small></span>
-        <textarea id="pitch" rows="15" maxlength="3000"></textarea></label>
+        <textarea id="pitch" rows="12" maxlength="3000" placeholder="이런 순서로 써 보세요&#10;&#10;1. 많은 브랜드 중에 왜 여기인지&#10;2. 내 계정이 이 제품과 맞는 근거 (저장 수, 반응 좋았던 글)&#10;3. 무엇을 만들어 올릴지&#10;4. 원고료, 게시 날짜, 2차 활용, 광고 표시"></textarea></label>
       <p class="warn" id="madeUp" hidden></p>
-      <footer class="acts"><button class="primary" id="go" type="button">리허설 시작</button><button class="ghost" id="draft" type="button">AI 초안 받기</button></footer>
+      <footer class="acts"><button class="primary" id="ready" type="button" hidden>보낼 준비하기</button><button class="primary" id="go" type="button">리허설 시작</button><button class="ghost" id="draft" type="button">AI 초안 받기</button></footer>
     </div>
   </div>
 </section>
@@ -86,17 +114,17 @@
       <p class="fine" id="brandLine"></p></div>
   </header>
   <div class="panel" id="panel"></div>
+  <p class="tip" id="payTip" hidden><span></span><button class="ghost small" id="matchPay" type="button"></button></p>
   <footer class="acts"><button class="primary" id="toSend" type="button" hidden>보낼 준비하기</button><button class="primary" id="revise" type="button" disabled>지적받은 점 반영해서 고치기</button><button class="ghost" id="again" type="button" disabled>지금 제안서로 다시 리허설</button></footer>
 </section>
 
 <section class="screen" id="s5" hidden>
   <header class="head"><h2 tabindex="-1">보내기 전에 확인할 것</h2><p class="soft">보내는 건 AI가 아니라 내가 직접 해요.</p></header>
+  <p class="tip" id="cold" hidden></p>
   <div class="two">
     <div class="checks">
-      <label><input type="checkbox"><span>게시물 맨 앞에 <b>광고</b> 또는 <b>협찬</b> 표시를 하겠다고 적었나요?</span></label>
-      <label><input type="checkbox"><span>게시 날짜, 2차 활용 범위와 기간, 정산 날짜가 정해졌나요?</span></label>
-      <label><input type="checkbox"><span>[ ] 빈칸을 모두 채웠나요?</span></label>
-      <label><input type="checkbox"><span>한 번에 여러 브랜드에 같은 글을 돌리지 않고, <b>한 통씩 직접</b> 보낼 건가요?</span></label>
+      <ul class="auto" id="auto"></ul>
+      <p class="fine">글에 적혀 있는지만 봐요. 내용이 맞는지는 직접 읽어 주세요. 여러 곳에 보낼 거라면 첫 문단만이라도 브랜드마다 바꿔 보세요.</p>
       <label class="field dm"><span>브랜드 인스타 아이디</span>
         <span class="at"><input type="text" id="handle" maxlength="120" placeholder="brand_id" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="dmHint"></span>
         <small id="dmHint">프로필 주소를 붙여넣어도 돼요. 이 아이디는 저장하지 않아요.</small></label>
@@ -104,6 +132,9 @@
     <div class="final" id="final" tabindex="0" role="region" aria-label="완성된 제안서"></div>
   </div>
   <p class="sent" id="dmDone" role="status" hidden></p>
+  <p class="tip" id="where" hidden></p>
+  <p class="fine" id="realCheck" hidden>짐작으로 읽은 내용이 사실처럼 들어가지 않았는지, 글에 적힌 약속을 내가 지킬 수 있는지 한 번 더 읽어 주세요.</p>
+  <p class="fine" id="bigDoor" hidden>큰 회사는 홈페이지에 제휴·협업 문의 창구가 따로 있는 경우가 많아요. DM보다 먼저 찾아보고, 거기에 복사한 글을 붙여넣어 보세요.</p>
   <footer class="acts"><button class="primary" id="dm" type="button">복사하고 DM 열기</button><button class="ghost" id="copy" type="button">글만 복사하기</button><button class="ghost" data-go="s3" type="button">제안서 고치기</button></footer>
 </section>
 </main>
